@@ -4,7 +4,7 @@
 // in this repository. This program deterministically copies it to
 // /output/entry.png, the single image the judge compares. No network,
 // no randomness, no secrets, no external files.
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +13,10 @@ const source = join(here, "kitten.jpg");
 const outputDir = "/output";
 const output = join(outputDir, "entry.png");
 
+if (!existsSync(source)) {
+  throw new Error(`Missing bundled picture: ${source}`);
+}
 mkdirSync(outputDir, { recursive: true });
 copyFileSync(source, output);
-console.log(`Wrote ${output} from ${source}`);
+const { size } = statSync(output);
+console.log(`Wrote ${output} (${size} bytes) from ${source}`);
